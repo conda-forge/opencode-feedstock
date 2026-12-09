@@ -11,15 +11,18 @@ package:
 source:
   url: https://github.com/anomalyco/opencode/archive/refs/tags/v${{ version }}.tar.gz
   sha256: 0dfc7c58a82a1f9ca635ebcfe8aad594009edb22a5ef752719d2b89fbe5918b8
+  patches:
+    - allow-conda-bun.patch
 
 build:
   number: 0
   skip:
-    # not tried on Windows yet, it needs a build.bat
-    - win
-    # bun build --compile from the conda-forge bun fails on macOS with
-    # OverlappingSegments, enable again once the bun feedstock is fixed
+    # The conda-forge Bun package cannot compile standalone macOS executables yet.
     - osx
+    - target_platform == 'win-arm64'
+  script:
+    file: build.sh
+    interpreter: brush
   dynamic_linking:
     # bun --compile appends the app to the bun executable, patching it would
     # corrupt that payload. bun already uses $ORIGIN/../lib as its rpath.
@@ -29,7 +32,10 @@ requirements:
   build:
     - ${{ compiler('cxx') }}
     - ${{ stdlib('c') }}
+    - brush
     - bun
+    - if: win
+      then: m2-coreutils
   host:
     - bun
   run:
