@@ -4,6 +4,28 @@ set -euxo pipefail
 export OPENCODE_VERSION="${PKG_VERSION}"
 export OPENCODE_CHANNEL=latest
 
+if [[ "${target_platform}" == win-64 ]]; then
+  # Vite cannot follow the public asset symlinks from the Windows source extraction.
+  bun -e '
+    import { copyFileSync, readdirSync, rmSync } from "node:fs";
+    import { basename, join } from "node:path";
+
+    const assetDir = "packages/ui/src/assets";
+    const faviconDir = join(assetDir, "favicon");
+    const assets = [
+      ...readdirSync(faviconDir).map((name) => join(faviconDir, name)),
+      join(assetDir, "images", "social-share.png"),
+      join(assetDir, "images", "social-share-zen.png"),
+    ];
+
+    for (const source of assets) {
+      const destination = join("packages/app/public", basename(source));
+      rmSync(destination, { force: true });
+      copyFileSync(source, destination);
+    }
+  '
+fi
+
 bun install --frozen-lockfile --ignore-scripts
 
 pushd packages/opencode
