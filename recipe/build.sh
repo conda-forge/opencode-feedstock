@@ -6,24 +6,11 @@ export OPENCODE_CHANNEL=latest
 
 if [[ "${target_platform}" == win-64 ]]; then
   # Vite cannot follow the public asset symlinks from the Windows source extraction.
-  bun -e '
-    import { copyFileSync, readdirSync, rmSync } from "node:fs";
-    import { basename, join } from "node:path";
-
-    const assetDir = "packages/ui/src/assets";
-    const faviconDir = join(assetDir, "favicon");
-    const assets = [
-      ...readdirSync(faviconDir).map((name) => join(faviconDir, name)),
-      join(assetDir, "images", "social-share.png"),
-      join(assetDir, "images", "social-share-zen.png"),
-    ];
-
-    for (const source of assets) {
-      const destination = join("packages/app/public", basename(source));
-      rmSync(destination, { force: true });
-      copyFileSync(source, destination);
-    }
-  '
+  for asset in packages/ui/src/assets/favicon/* \
+    packages/ui/src/assets/images/social-share.png \
+    packages/ui/src/assets/images/social-share-zen.png; do
+    cp --remove-destination -- "${asset}" "packages/app/public/${asset##*/}"
+  done
 fi
 
 bun install --frozen-lockfile --ignore-scripts
@@ -48,14 +35,9 @@ case "${target_platform}" in
 esac
 
 if [[ "${target_platform}" == win-64 ]]; then
-  bun -e '
-    import { copyFileSync, mkdirSync } from "node:fs";
-    import { dirname } from "node:path";
-
-    const [source, destination] = Bun.argv.slice(-2);
-    mkdirSync(dirname(destination), { recursive: true });
-    copyFileSync(source, destination);
-  ' "dist/${DIST}/bin/opencode.exe" "${LIBRARY_PREFIX}/bin/opencode.exe"
+  bin_dir="${LIBRARY_PREFIX//\\//}/bin"
+  mkdir -p -- "${bin_dir}"
+  cp -- "dist/${DIST}/bin/opencode.exe" "${bin_dir}/opencode.exe"
 else
   install -Dm755 "dist/${DIST}/bin/opencode" "${PREFIX}/bin/opencode"
 fi

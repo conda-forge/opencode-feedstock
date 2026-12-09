@@ -34,6 +34,8 @@ requirements:
     - ${{ stdlib('c') }}
     - brush
     - bun
+    - if: win
+      then: m2-coreutils
   host:
     - bun
   run:
