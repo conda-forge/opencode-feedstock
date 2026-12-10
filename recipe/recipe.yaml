@@ -43,8 +43,13 @@ requirements:
     # the same shared libraries as bun. Pinning the exact bun build lets the
     # bun feedstock own that list through its run dependencies.
     - ${{ pin_compatible('bun', exact=True) }}
+    # The build does not embed ripgrep; the binary resolves it from PATH at runtime.
+    - ripgrep
 
 tests:
+  - package_contents:
+      bin:
+        - opencode
   - script:
       - opencode --version
       - opencode --help
