@@ -15,23 +15,20 @@ fi
 
 bun install --frozen-lockfile --ignore-scripts
 
-pushd packages/opencode
+pushd packages/cli
 bunx --bun license-checker-rseidelsohn --production --plainVertical --out "${SRC_DIR}/third-party-licenses.txt"
-# upstream runs the compiled binary as a smoke test before it is installed,
-# so point it at the libraries bun was linked against
-case "${target_platform}" in
-  linux-*) export LD_LIBRARY_PATH="${BUILD_PREFIX}/lib" ;;
-  osx-*)   export DYLD_FALLBACK_LIBRARY_PATH="${BUILD_PREFIX}/lib" ;;
-esac
-bun run script/build.ts --single --skip-install
-unset LD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
+# --single builds only this platform, --skip-install keeps the already installed
+# native packages (the all-libc reinstall is only needed for the musl targets),
+# and --skip-ripgrep leaves ripgrep to the system copy on PATH, which the run
+# requirements provide.
+bun run script/build.ts --single --skip-install --skip-ripgrep
 
 case "${target_platform}" in
-  linux-64)      DIST=opencode-linux-x64 ;;
-  linux-aarch64) DIST=opencode-linux-arm64 ;;
-  osx-64)        DIST=opencode-darwin-x64 ;;
-  osx-arm64)     DIST=opencode-darwin-arm64 ;;
-  win-64)        DIST=opencode-windows-x64 ;;
+  linux-64)      DIST=cli-linux-x64 ;;
+  linux-aarch64) DIST=cli-linux-arm64 ;;
+  osx-64)        DIST=cli-darwin-x64 ;;
+  osx-arm64)     DIST=cli-darwin-arm64 ;;
+  win-64)        DIST=cli-windows-x64 ;;
 esac
 
 if [[ "${target_platform}" == win-64 ]]; then
