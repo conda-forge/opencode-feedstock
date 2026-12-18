@@ -11,15 +11,12 @@ package:
 source:
   url: https://github.com/anomalyco/opencode/archive/refs/tags/v${{ version }}.tar.gz
   sha256: 1974a10613c5fdc5e5ee2bda9f3f2cb765e2856cd31399ed2211240d78aec093
-  patches:
-    - allow-conda-bun.patch
 
 build:
   number: 0
   skip:
     # The conda-forge Bun package cannot compile standalone macOS executables yet.
     - osx
-    - target_platform == 'win-arm64'
   script:
     file: build.sh
     interpreter: brush
@@ -33,11 +30,12 @@ requirements:
     - ${{ compiler('cxx') }}
     - ${{ stdlib('c') }}
     - brush
-    - bun
+    # opencode 2.5.1 requires bun ^1.4.4 (packageManager in its package.json)
+    - bun >=1.4.4
     - if: win
       then: m2-coreutils
   host:
-    - bun
+    - bun >=1.4.4
   run:
     # The opencode binary is a copy of bun with the app appended, so it links
     # the same shared libraries as bun. Pinning the exact bun build lets the
@@ -53,6 +51,13 @@ tests:
   - script:
       - opencode --version
       - opencode --help
+      # Actually start the server: this is the code path that broke when built
+      # against bun 1.4.2 (its built-in ws lacks the extension/subprotocol named
+      # exports). stdio mode binds, prints {"url":...} and exits on stdin EOF; a
+      # broken build dies at import time with a non-zero exit code.
+      - if: win
+        then: set OPENCODE_DISABLE_MODELS_FETCH=1&& opencode serve --stdio < NUL
+        else: OPENCODE_DISABLE_MODELS_FETCH=1 opencode serve --stdio < /dev/null
 
 about:
   homepage: https://opencode.ai
