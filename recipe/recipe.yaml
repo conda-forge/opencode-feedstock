@@ -57,7 +57,10 @@ tests:
   - script:
       - opencode --version
       - opencode --help
-  - script:
+      # Actually start the server: this is the code path that broke when built
+      # against bun 1.4.2 (its built-in ws lacks the extension/subprotocol named
+      # exports). stdio mode binds, prints {"url":...} and exits on stdin EOF; a
+      # broken build dies at import time with a non-zero exit code.
       - if: win
         then: set OPENCODE_DISABLE_MODELS_FETCH=1&& opencode serve --stdio < NUL
         else: OPENCODE_DISABLE_MODELS_FETCH=1 opencode serve --stdio < /dev/null
