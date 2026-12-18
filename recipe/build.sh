@@ -4,15 +4,6 @@ set -euxo pipefail
 export OPENCODE_VERSION="${PKG_VERSION}"
 export OPENCODE_CHANNEL=latest
 
-if [[ "${target_platform}" == win-64 ]]; then
-  # Vite cannot follow the public asset symlinks from the Windows source extraction.
-  for asset in packages/ui/src/assets/favicon/* \
-    packages/ui/src/assets/images/social-share.png \
-    packages/ui/src/assets/images/social-share-zen.png; do
-    cp --remove-destination -- "${asset}" "packages/app/public/${asset##*/}"
-  done
-fi
-
 bun install --frozen-lockfile --ignore-scripts
 
 pushd packages/cli
@@ -21,7 +12,11 @@ bunx --bun license-checker-rseidelsohn --production --plainVertical --out "${SRC
 # native packages (the all-libc reinstall is only needed for the musl targets),
 # and --skip-ripgrep leaves ripgrep to the system copy on PATH, which the run
 # requirements provide.
-bun run script/build.ts --single --skip-install --skip-ripgrep
+# --skip-web-ui: since 2.6 the browser UI (Rune Web) is a Rust/wasm build driven
+# by a PowerShell script (packages/desktop/scripts/web.ps1), which needs
+# wasm-bindgen, binaryen and pwsh (no osx-64 build on conda-forge). Build
+# headless for now; the TUI and server API are unaffected.
+bun run script/build.ts --single --skip-install --skip-ripgrep --skip-web-ui
 
 case "${target_platform}" in
   linux-64)      DIST=cli-linux-x64 ;;
