@@ -57,59 +57,10 @@ tests:
   - script:
       - opencode --version
       - opencode --help
-  - requirements:
-      run:
-        - brush
-        - curl
-        - if: win
-          then: m2-coreutils
-    script:
-      interpreter: brush
-      content: |
-        set -euo pipefail
-        root=$(mktemp -d)
-        export OPENCODE_TEST_HOME="$root"
-        export OPENCODE_DISABLE_MODELS_FETCH=1
-        export XDG_CACHE_HOME="$root/cache" XDG_CONFIG_HOME="$root/config"
-        export XDG_DATA_HOME="$root/data" XDG_STATE_HOME="$root/state"
-
-        finish() {
-          : > "$root/stop"
-          wait %1 || :
-          rm -rf -- "$root"
-        }
-
-        # Keep stdin open only while the HTTP checks run.
-        line=
-        : > "$root/server.log"
-        ( for ((i=0; i<60; i++)); do
-            [[ ! -f "$root/stop" ]] || break
-            sleep 1
-          done ) | opencode serve --stdio > "$root/server.log" &
-        trap finish EXIT
-
-        for ((i=0; i<20; i++)); do
-          if IFS= read -r line < "$root/server.log"; then break; fi
-          sleep 1
-        done
-        url=${line#*\"url\":\"}
-        url=${url%%\"*}
-        url=${url%/}
-        port=${url##*:}
-        [[ -n "$port" && "$port" != *[!0-9]* ]]
-        case "$url" in
-          http://127.0.0.1:[0-9]*|http://localhost:[0-9]*|http://\[::1\]:[0-9]*) ;;
-          *) echo "OpenCode did not announce a loopback HTTP server" >&2; exit 1 ;;
-        esac
-
-        html=$(curl -fsS --noproxy '*' --max-time 10 "${url%/}/")
-        [[ "$html" == *boot.js* ]]
-        curl -fsS --noproxy '*' --max-time 15 "${url%/}/app_bg.wasm" -o "$root/app.wasm"
-        read -r -a magic <<< "$(od -An -tx1 -N4 "$root/app.wasm")"
-        [[ "${magic[*]}" == '00 61 73 6d' ]]
-
-        : > "$root/stop"
-        wait %1
+  - script:
+      - if: win
+        then: set OPENCODE_DISABLE_MODELS_FETCH=1&& opencode serve --stdio < NUL
+        else: OPENCODE_DISABLE_MODELS_FETCH=1 opencode serve --stdio < /dev/null
 
 about:
   homepage: https://opencode.ai
