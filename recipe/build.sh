@@ -4,6 +4,17 @@ set -euxo pipefail
 export OPENCODE_VERSION="${PKG_VERSION}"
 export OPENCODE_CHANNEL=latest
 
+# Build the same Rune Web assets used by the upstream release.
+export OPENCODE_WEB_DIR="${SRC_DIR}/packages/desktop/target/web"
+export CARGO_HOME="${CARGO_HOME:-${SRC_DIR}/.cargo-home}"
+export CC_wasm32_unknown_unknown=clang
+export AR_wasm32_unknown_unknown=llvm-ar
+# The external Git HTTPS helper aborts on the Windows CI runner.
+if [[ "${target_platform}" == win-64 ]]; then
+    export CARGO_NET_GIT_FETCH_WITH_CLI=false
+fi
+pwsh -NoLogo -NoProfile -File packages/desktop/scripts/web.ps1 -NoServe -FastRelease
+
 bun install --frozen-lockfile --ignore-scripts
 
 pushd packages/cli
