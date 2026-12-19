@@ -12,11 +12,7 @@ bunx --bun license-checker-rseidelsohn --production --plainVertical --out "${SRC
 # native packages (the all-libc reinstall is only needed for the musl targets),
 # and --skip-ripgrep leaves ripgrep to the system copy on PATH, which the run
 # requirements provide.
-# --skip-web-ui: since 2.6 the browser UI (Rune Web) is a Rust/wasm build driven
-# by a PowerShell script (packages/desktop/scripts/web.ps1), which needs
-# wasm-bindgen, binaryen and pwsh (no osx-64 build on conda-forge). Build
-# headless for now; the TUI and server API are unaffected.
-bun run script/build.ts --single --skip-install --skip-ripgrep --skip-web-ui
+bun run script/build.ts --single --skip-install --skip-ripgrep
 
 case "${target_platform}" in
   linux-64)      DIST=cli-linux-x64 ;;

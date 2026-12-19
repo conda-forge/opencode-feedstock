@@ -17,7 +17,6 @@ build:
   skip:
     # The conda-forge Bun package cannot compile standalone macOS executables yet.
     - osx
-    - target_platform == 'win-arm64'
   script:
     file: build.sh
     interpreter: brush
@@ -31,12 +30,18 @@ requirements:
     - ${{ compiler('cxx') }}
     - ${{ stdlib('c') }}
     - brush
-    # opencode 2.5.1 requires bun ^1.4.4 (packageManager in its package.json)
-    - bun >=1.4.4
+    - bun >=1.4.4,<2
+    # Rune Web requires the upstream Rust toolchain and lockfile-matched glue generator.
+    - rust 1.99.1.*
+    - rust-std-wasm32-unknown-unknown 1.99.1.*
+    - wasm-bindgen-cli 0.2.129.*
+    - clang
+    - llvm-tools
+    - powershell
     - if: win
       then: m2-coreutils
   host:
-    - bun >=1.4.4
+    - bun >=1.4.4,<2
   run:
     # The opencode binary is a copy of bun with the app appended, so it links
     # the same shared libraries as bun. Pinning the exact bun build lets the
@@ -52,11 +57,10 @@ tests:
   - script:
       - opencode --version
       - opencode --help
-  # Actually start the server: this is the code path that broke when built
-  # against bun 1.4.2 (its built-in ws lacks the extension/subprotocol named
-  # exports). stdio mode binds, prints {"url":...} and exits on stdin EOF; a
-  # broken build dies at import time with a non-zero exit code.
-  - script:
+      # Actually start the server: this is the code path that broke when built
+      # against bun 1.4.2 (its built-in ws lacks the extension/subprotocol named
+      # exports). stdio mode binds, prints {"url":...} and exits on stdin EOF; a
+      # broken build dies at import time with a non-zero exit code.
       - if: win
         then: set OPENCODE_DISABLE_MODELS_FETCH=1&& opencode serve --stdio < NUL
         else: OPENCODE_DISABLE_MODELS_FETCH=1 opencode serve --stdio < /dev/null
@@ -68,6 +72,7 @@ about:
   license_file:
     - LICENSE
     - third-party-licenses.txt
+    - packages/desktop/THIRD_PARTY_NOTICES.md
   documentation: https://opencode.ai/docs
   repository: https://github.com/anomalyco/opencode
 
