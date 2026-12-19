@@ -54,6 +54,8 @@ tests:
   - package_contents:
       bin:
         - opencode
+      files:
+        - etc/pixi/opencode/global-ignore-conda-prefix
   - script:
       - opencode --version
       - opencode --help
