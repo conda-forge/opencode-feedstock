@@ -1,4 +1,3 @@
-#!/usr/bin/env bash
 set -euxo pipefail
 
 export OPENCODE_VERSION="${PKG_VERSION}"
@@ -41,3 +40,8 @@ else
   install -Dm755 "dist/${DIST}/bin/opencode" "${PREFIX}/bin/opencode"
 fi
 popd
+
+# Keep the caller's Conda environment when launched via pixi global.
+pixi_dir="${PREFIX//\\//}/etc/pixi/opencode"
+mkdir -p -- "${pixi_dir}"
+touch -- "${pixi_dir}/global-ignore-conda-prefix"
