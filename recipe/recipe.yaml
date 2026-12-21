@@ -14,9 +14,6 @@ source:
 
 build:
   number: 0
-  skip:
-    # The conda-forge Bun package cannot compile standalone macOS executables yet.
-    - osx
   script:
     file: build.sh
     interpreter: brush
