@@ -13,7 +13,7 @@ source:
   sha256: 9a8b45ef1992a4897a4551d725ed1a46b93970263c3b51a1a0b209c3cc8023c4
 
 build:
-  number: 0
+  number: 1
   script:
     file: build.sh
     interpreter: brush
