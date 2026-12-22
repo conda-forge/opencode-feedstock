@@ -1,0 +1,11 @@
+# Rune uses newer macOS frameworks; keep the CLI deployment target unchanged.
+MACOSX_SDK_VERSION:
+  - if: osx
+    then: "15.5"
+
+# Only the native Desktop needs the newer deployment baseline.
+desktop_c_stdlib_version:
+  - if: linux
+    then: "2.34"
+  - if: osx
+    then: "13.0"

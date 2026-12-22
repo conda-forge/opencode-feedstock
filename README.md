@@ -3,11 +3,28 @@ About opencode-feedstock
 
 Feedstock license: [BSD-3-Clause](https://github.com/conda-forge/opencode-feedstock/blob/main/LICENSE.txt)
 
+
+About opencode
+--------------
+
 Home: https://opencode.ai/
 
 Package license: MIT
 
 Summary: The open source coding agent
+
+Development: https://github.com/anomalyco/opencode
+
+Documentation: https://opencode.ai/docs
+
+About opencode-desktop
+----------------------
+
+Home: https://opencode.ai/
+
+Package license: MIT
+
+Summary: Native OpenCode Desktop application built with Rune
 
 Development: https://github.com/anomalyco/opencode
 
@@ -58,6 +75,7 @@ Current release info
 | Name | Downloads | Version | Platforms |
 | --- | --- | --- | --- |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-opencode-green.svg)](https://anaconda.org/conda-forge/opencode) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/opencode.svg)](https://anaconda.org/conda-forge/opencode) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/opencode.svg)](https://anaconda.org/conda-forge/opencode) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/opencode.svg)](https://anaconda.org/conda-forge/opencode) |
+| [![Conda Recipe](https://img.shields.io/badge/recipe-opencode--desktop-green.svg)](https://anaconda.org/conda-forge/opencode-desktop) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/opencode-desktop.svg)](https://anaconda.org/conda-forge/opencode-desktop) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/opencode-desktop.svg)](https://anaconda.org/conda-forge/opencode-desktop) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/opencode-desktop.svg)](https://anaconda.org/conda-forge/opencode-desktop) |
 
 Installing opencode
 ===================
@@ -76,7 +94,7 @@ How to use
 <summary>With conda</summary>
 
 ```
-conda install opencode
+conda install opencode opencode-desktop
 ```
 
 </details>
@@ -85,7 +103,7 @@ conda install opencode
 <summary>With mamba</summary>
 
 ```
-mamba install opencode
+mamba install opencode opencode-desktop
 ```
 
 </details>
@@ -95,9 +113,9 @@ mamba install opencode
 
 ```
 # for adding to your local project
-pixi add opencode
+pixi add opencode opencode-desktop
 # for installing globally
-pixi global install opencode
+pixi global install opencode opencode-desktop
 ```
 
 </details>
