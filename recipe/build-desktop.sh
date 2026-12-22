@@ -43,3 +43,14 @@ if [[ "${target_platform}" == win-64 ]]; then
 else
     install -m755 "target/release-quick/${exe}" "${bin_dir}/${exe}"
 fi
+
+# Reuse upstream's production icons for menuinst (conda and pixi).
+menu_dir="${PREFIX//\\//}/Menu"
+case "${target_platform}" in
+    linux-*) icon_ext=png ;;
+    osx-*) icon_ext=icns ;;
+    win-*) icon_ext=ico ;;
+esac
+mkdir -p "${menu_dir}"
+cp "${RECIPE_DIR//\\//}/opencode-desktop.json" "${menu_dir}/opencode-desktop.json"
+cp "apps/desktop/assets/icon-prod/icon.${icon_ext}" "${menu_dir}/opencode-desktop.${icon_ext}"
