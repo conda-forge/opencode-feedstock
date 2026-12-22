@@ -10,24 +10,15 @@ recipe:
   name: ${{ name }}
   version: ${{ version }}
 
-source:
-  url: ${{ source_url }}
-  sha256: ${{ source_sha256 }}
-
 build:
   number: 2
-
-about:
-  homepage: https://opencode.ai
-  summary: The open source coding agent
-  license: MIT
-  license_file: LICENSE
-  documentation: https://opencode.ai/docs
-  repository: https://github.com/anomalyco/opencode
 
 outputs:
   - package:
       name: ${{ name }}
+    source:
+      url: ${{ source_url }}
+      sha256: ${{ source_sha256 }}
     build:
       number: 2
       script:
@@ -159,6 +150,14 @@ outputs:
         - packages/desktop/THIRDPARTY-rust.yaml
       summary: Native OpenCode Desktop application built with Rune
       repository: https://github.com/anomalyco/opencode
+
+about:
+  homepage: https://opencode.ai
+  summary: The open source coding agent
+  license: MIT
+  license_file: LICENSE
+  documentation: https://opencode.ai/docs
+  repository: https://github.com/anomalyco/opencode
 
 extra:
   recipe-maintainers:
