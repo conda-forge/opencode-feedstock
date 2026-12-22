@@ -1,0 +1,4 @@
+# Rune uses newer macOS frameworks; keep the CLI deployment target unchanged.
+MACOSX_SDK_VERSION:
+  - if: osx
+    then: "15.5"
