@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.conda.org/menuinst/menuinst-1-1-0.schema.json",
+  "menu_name": "OpenCode",
+  "menu_items": [
+    {
+      "name": {
+        "target_environment_is_base": "OpenCode Desktop",
+        "target_environment_is_not_base": "OpenCode Desktop ({{ ENV_NAME }})"
+      },
+      "description": "The open source coding agent",
+      "command": [
+        "{{ BIN_DIR }}/opencode-desktop"
+      ],
+      "icon": "{{ MENU_DIR }}/opencode-desktop.{{ ICON_EXT }}",
+      "terminal": false,
+      "platforms": {
+        "linux": {
+          "Categories": [
+            "Development"
+          ]
+        },
+        "osx": {},
+        "win": {
+          "command": [
+            "{{ BIN_DIR }}/opencode-desktop.exe"
+          ]
+        }
+      }
+    }
+  ]
+}
