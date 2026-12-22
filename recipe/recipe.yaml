@@ -140,6 +140,14 @@ outputs:
       - package_contents:
           bin:
             - opencode-desktop
+          files:
+            - Menu/opencode-desktop.json
+            - if: linux
+              then: Menu/opencode-desktop.png
+            - if: osx
+              then: Menu/opencode-desktop.icns
+            - if: win
+              then: Menu/opencode-desktop.ico
       - script:
           - opencode-desktop --version
 
