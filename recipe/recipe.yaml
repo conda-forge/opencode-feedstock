@@ -117,6 +117,8 @@ outputs:
           then: m2-coreutils
       host:
         - libghostty-vt ==0.1.0.dev
+        - if: osx
+          then: libiconv
         - if: linux
           then:
             - alsa-lib
