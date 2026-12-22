@@ -1,0 +1,17 @@
+--- a/packages/desktop/apps/desktop/src/workspace/servers/sidecar/cli.rs
++++ b/packages/desktop/apps/desktop/src/workspace/servers/sidecar/cli.rs
+@@ -626,6 +626,14 @@
+ fn find_system_or_official_cli(env: &BTreeMap<String, String>) -> Option<Vec<String>> {
+     let current_exe = std::env::current_exe().ok().and_then(|p| std::fs::canonicalize(p).ok());
+     let current_exe = current_exe.as_deref();
++    // Prefer the CLI installed beside this app by conda-forge. Do not stage
++    // a copy: the CLI resolves its shared libraries relative to its bin directory.
++    if let Some(bin_dir) = current_exe.and_then(Path::parent) {
++        let sibling = bin_dir.join(cli_binary_name());
++        if sibling.is_file() && !is_desktop_self_or_packaged_gui(&sibling, current_exe) {
++            return Some(command_for_path(&sibling));
++        }
++    }
+     // 1. Search PATH (using the login-shell PATH loaded on Unix).
+     if let Some(path_var) = env.get("PATH").or_else(|| env.get("Path"))
+         && let Some(cmd) = search_path(path_var, current_exe)
