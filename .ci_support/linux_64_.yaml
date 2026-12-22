@@ -16,6 +16,8 @@ cxx_compiler_version:
 - '15'
 dbus:
 - '1'
+desktop_c_stdlib_version:
+- '2.34'
 docker_image:
 - quay.io/condaforge/linux-anvil-x86_64:alma10
 fontconfig:

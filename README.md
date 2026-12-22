@@ -28,6 +28,8 @@ Summary: Native OpenCode Desktop application built with Rune
 
 Development: https://github.com/anomalyco/opencode
 
+Documentation: https://opencode.ai/docs
+
 Current build status
 ====================
 
