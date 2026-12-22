@@ -3,77 +3,155 @@ schema_version: 1
 context:
   name: opencode
   version: "2.6.7"
+  source_url: https://github.com/anomalyco/opencode/archive/refs/tags/v${{ version }}.tar.gz
+  source_sha256: 9a8b45ef1992a4897a4551d725ed1a46b93970263c3b51a1a0b209c3cc8023c4
 
-package:
+recipe:
   name: ${{ name }}
   version: ${{ version }}
 
 source:
-  url: https://github.com/anomalyco/opencode/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: 9a8b45ef1992a4897a4551d725ed1a46b93970263c3b51a1a0b209c3cc8023c4
+  url: ${{ source_url }}
+  sha256: ${{ source_sha256 }}
 
-build:
-  number: 1
-  script:
-    file: build.sh
-    interpreter: brush
-  dynamic_linking:
-    # bun --compile appends the app to the bun executable, patching it would
-    # corrupt that payload. bun already uses $ORIGIN/../lib as its rpath.
-    binary_relocation: false
+outputs:
+  - package:
+      name: ${{ name }}
+    build:
+      number: 2
+      script:
+        file: build.sh
+        interpreter: brush
+      dynamic_linking:
+        # bun --compile appends the app to the bun executable, patching it would
+        # corrupt that payload. bun already uses $ORIGIN/../lib as its rpath.
+        binary_relocation: false
 
-requirements:
-  build:
-    - ${{ compiler('cxx') }}
-    - ${{ stdlib('c') }}
-    - brush
-    - bun >=1.4.4,<2
-    # Rune Web requires the upstream Rust toolchain and lockfile-matched glue generator.
-    - rust 1.99.1.*
-    - rust-std-wasm32-unknown-unknown 1.99.1.*
-    - wasm-bindgen-cli 0.2.129.*
-    - clang
-    - llvm-tools
-    - powershell
-    - if: win
-      then: m2-coreutils
-  host:
-    - bun >=1.4.4,<2
-  run:
-    # The opencode binary is a copy of bun with the app appended, so it links
-    # the same shared libraries as bun. Pinning the exact bun build lets the
-    # bun feedstock own that list through its run dependencies.
-    - ${{ pin_compatible('bun', exact=True) }}
-    # The build does not embed ripgrep; the binary resolves it from PATH at runtime.
-    - ripgrep
+    requirements:
+      build:
+        - ${{ compiler('cxx') }}
+        - ${{ stdlib('c') }}
+        - brush
+        - bun >=1.4.4,<2
+        # Rune Web requires the upstream Rust toolchain and lockfile-matched glue generator.
+        - rust 1.99.1.*
+        - rust-std-wasm32-unknown-unknown 1.99.1.*
+        - wasm-bindgen-cli 0.2.129.*
+        - clang
+        - llvm-tools
+        - powershell
+        - if: win
+          then: m2-coreutils
+      host:
+        - bun >=1.4.4,<2
+      run:
+        # The opencode binary is a copy of bun with the app appended, so it links
+        # the same shared libraries as bun. Pinning the exact bun build lets the
+        # bun feedstock own that list through its run dependencies.
+        - ${{ pin_compatible('bun', exact=True) }}
+        # The build does not embed ripgrep; the binary resolves it from PATH at runtime.
+        - ripgrep
 
-tests:
-  - package_contents:
-      bin:
-        - opencode
-      files:
-        - etc/pixi/opencode/global-ignore-conda-prefix
-  - script:
-      - opencode --version
-      - opencode --help
-      # Actually start the server: this is the code path that broke when built
-      # against bun 1.4.2 (its built-in ws lacks the extension/subprotocol named
-      # exports). stdio mode binds, prints {"url":...} and exits on stdin EOF; a
-      # broken build dies at import time with a non-zero exit code.
-      - if: win
-        then: set OPENCODE_DISABLE_MODELS_FETCH=1&& opencode serve --stdio < NUL
-        else: OPENCODE_DISABLE_MODELS_FETCH=1 opencode serve --stdio < /dev/null
+    tests:
+      - package_contents:
+          bin:
+            - opencode
+          files:
+            - etc/pixi/opencode/global-ignore-conda-prefix
+      - script:
+          - opencode --version
+          - opencode --help
+          # Actually start the server: this is the code path that broke when built
+          # against bun 1.4.2 (its built-in ws lacks the extension/subprotocol named
+          # exports). stdio mode binds, prints {"url":...} and exits on stdin EOF; a
+          # broken build dies at import time with a non-zero exit code.
+          - if: win
+            then: set OPENCODE_DISABLE_MODELS_FETCH=1&& opencode serve --stdio < NUL
+            else: OPENCODE_DISABLE_MODELS_FETCH=1 opencode serve --stdio < /dev/null
 
-about:
-  homepage: https://opencode.ai
-  summary: The open source coding agent
-  license: MIT
-  license_file:
-    - LICENSE
-    - third-party-licenses.txt
-    - packages/desktop/THIRD_PARTY_NOTICES.md
-  documentation: https://opencode.ai/docs
-  repository: https://github.com/anomalyco/opencode
+    about:
+      homepage: https://opencode.ai
+      summary: The open source coding agent
+      license: MIT
+      license_file:
+        - LICENSE
+        - third-party-licenses.txt
+        - packages/desktop/THIRD_PARTY_NOTICES.md
+      documentation: https://opencode.ai/docs
+      repository: https://github.com/anomalyco/opencode
+
+  - package:
+      name: opencode-desktop
+    source:
+      url: ${{ source_url }}
+      sha256: ${{ source_sha256 }}
+      patches:
+        - prefer-conda-cli.patch
+        - disable-self-update.patch
+    build:
+      number: 0
+      script:
+        file: build-desktop.sh
+        interpreter: brush
+
+    requirements:
+      build:
+        - ${{ compiler('cxx') }}
+        # Use a newer sysroot only for Desktop; keep the CLI's existing baseline.
+        - if: linux
+          then: sysroot_${{ target_platform }} 2.34.*
+          else: ${{ stdlib('c') }}
+        - rust 1.99.1.*
+        - brush
+        - cargo-bundle-licenses
+        - clang
+        - cmake
+        - git
+        - make
+        - if: x86_64
+          then: nasm
+        - pkgconf
+        - if: win
+          then: m2-coreutils
+      host:
+        - libghostty-vt ==0.1.0.dev
+        - if: linux
+          then:
+            - alsa-lib
+            - fontconfig
+            - libxkbcommon
+            - libxcb
+            - xorg-libx11
+            - wayland
+            - dbus
+            - libudev
+            - openssl
+      run:
+        - ${{ pin_subpackage('opencode', exact=True) }}
+        - if: osx
+          then: __osx >=13.0
+        - if: linux
+          then: __glibc >=2.34
+      ignore_run_exports:
+        from_package:
+          - libghostty-vt
+
+    tests:
+      - package_contents:
+          bin:
+            - opencode-desktop
+      - script:
+          - opencode-desktop --version
+
+    about:
+      homepage: https://opencode.ai
+      license: MIT
+      license_file:
+        - LICENSE
+        - packages/desktop/THIRD_PARTY_NOTICES.md
+        - packages/desktop/THIRDPARTY-rust.yaml
+      summary: Native OpenCode Desktop application built with Rune
+      repository: https://github.com/anomalyco/opencode
 
 extra:
   recipe-maintainers:
